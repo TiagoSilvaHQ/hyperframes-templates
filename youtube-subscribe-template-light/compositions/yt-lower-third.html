@@ -1,0 +1,381 @@
+<!-- hyperframes-registry-item: yt-lower-third -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=block"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        background: transparent;
+        overflow: hidden;
+      }
+      body {
+        width: 1920px;
+        height: 1080px;
+        font-family: "DM Sans", sans-serif;
+      }
+
+      /* Colors sampled from the YouTube subscribe recording, in light colors:
+         idle pill #0f0f0f, hover/press #272727 / #3d3d3d, burst #fd4b6f to #ff2f66 then #fe569d,
+         settled pill #f4f4f4 to #e8e8e8, bell-only pill #f2f2f2 to #ebebeb, sparkles #ff0000. */
+
+      [data-composition-id="yt-lower-third"] .lower-third {
+        position: absolute;
+        bottom: 80px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        background: #ffffff;
+        border-radius: 60px;
+        padding: 20px 32px 20px 20px;
+        box-shadow: 0 6px 32px rgba(0, 0, 0, 0.14);
+      }
+
+      [data-composition-id="yt-lower-third"] .avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ff0033;
+        color: #ffffff;
+        font-size: 44px;
+        font-weight: 700;
+        overflow: hidden;
+      }
+
+      [data-composition-id="yt-lower-third"] .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      [data-composition-id="yt-lower-third"] .channel-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-right: 20px;
+      }
+
+      [data-composition-id="yt-lower-third"] .channel-name {
+        font-size: 34px;
+        font-weight: 700;
+        color: #0f0f0f;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+
+      [data-composition-id="yt-lower-third"] .subscribe-btn {
+        position: relative;
+        width: 240px;
+        height: 68px;
+        border-radius: 34px;
+        flex-shrink: 0;
+      }
+
+      [data-composition-id="yt-lower-third"] .btn-bg {
+        position: absolute;
+        inset: 0;
+        border-radius: 34px;
+        overflow: hidden;
+      }
+
+      [data-composition-id="yt-lower-third"] .btn-layer {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+      }
+
+      [data-composition-id="yt-lower-third"] .layer-idle {
+        background: #0f0f0f;
+        opacity: 1;
+      }
+      [data-composition-id="yt-lower-third"] .layer-red {
+        background: linear-gradient(to bottom, #fd4b6f, #ff2f66);
+      }
+      [data-composition-id="yt-lower-third"] .layer-pink {
+        background: linear-gradient(to bottom, #fe569d, #fe4f9b);
+      }
+      [data-composition-id="yt-lower-third"] .layer-grey {
+        background: linear-gradient(to bottom, #f4f4f4, #e8e8e8);
+      }
+      [data-composition-id="yt-lower-third"] .layer-bell {
+        background: linear-gradient(to bottom, #f2f2f2, #ebebeb);
+      }
+
+      [data-composition-id="yt-lower-third"] .btn-text-subscribe {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      [data-composition-id="yt-lower-third"] .btn-subscribed {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        color: #ffffff;
+      }
+
+      [data-composition-id="yt-lower-third"] .bell {
+        width: 30px;
+        height: 30px;
+        margin-right: 10px;
+        flex-shrink: 0;
+      }
+
+      [data-composition-id="yt-lower-third"] .chevron {
+        width: 26px;
+        height: 26px;
+        margin-left: 10px;
+        flex-shrink: 0;
+      }
+
+      [data-composition-id="yt-lower-third"] .subscribed-label {
+        width: 140px;
+        overflow: hidden;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      [data-composition-id="yt-lower-third"] .sparkles {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      [data-composition-id="yt-lower-third"] .sp {
+        position: absolute;
+        opacity: 0;
+      }
+      [data-composition-id="yt-lower-third"] .star svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      [data-composition-id="yt-lower-third"] .dot {
+        border-radius: 50%;
+        background: #ff0000;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="yt-lower-third"
+      data-width="1920"
+      data-height="1080"
+      data-start="0"
+      data-duration="5.2"
+    >
+      <div
+        id="card"
+        class="clip lower-third"
+        data-start="0"
+        data-duration="5.2"
+        data-track-index="0"
+      >
+        <div id="avatar" class="avatar"></div>
+        <div class="channel-info">
+          <div id="channel-name" class="channel-name">Channel name</div>
+        </div>
+        <div id="subscribe-btn" class="subscribe-btn">
+          <div class="btn-bg">
+            <div id="layer-idle" class="btn-layer layer-idle"></div>
+            <div id="layer-red" class="btn-layer layer-red"></div>
+            <div id="layer-pink" class="btn-layer layer-pink"></div>
+            <div id="layer-grey" class="btn-layer layer-grey"></div>
+            <div id="layer-bell" class="btn-layer layer-bell"></div>
+          </div>
+
+          <div id="btn-subscribe" class="btn-text-subscribe" data-layout-allow-overlap>Subscribe</div>
+
+          <div id="btn-subscribed" class="btn-subscribed">
+            <svg
+              id="bell"
+              class="bell"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path>
+            </svg>
+            <div id="subscribed-label" class="subscribed-label">Subscribed</div>
+            <svg
+              class="chevron"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+
+          <div class="sparkles">
+            <div id="s1" class="sp star" style="left: 2%; top: 22%; width: 30px; height: 30px">
+              <svg viewBox="0 0 24 24"><path fill="#ff0000" d="M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z" /></svg>
+            </div>
+            <div id="s2" class="sp star" style="left: 26%; top: -48%; width: 28px; height: 28px">
+              <svg viewBox="0 0 24 24"><path fill="#ff0000" d="M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z" /></svg>
+            </div>
+            <div id="s3" class="sp star" style="left: 58%; top: -52%; width: 24px; height: 24px">
+              <svg viewBox="0 0 24 24"><path fill="#ff0000" d="M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z" /></svg>
+            </div>
+            <div id="s4" class="sp star" style="left: 99%; top: 72%; width: 38px; height: 38px">
+              <svg viewBox="0 0 24 24"><path fill="#ff0000" d="M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z" /></svg>
+            </div>
+            <div id="s5" class="sp star" style="left: 20%; top: 122%; width: 28px; height: 28px">
+              <svg viewBox="0 0 24 24"><path fill="#ff0000" d="M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z" /></svg>
+            </div>
+            <div id="s6" class="sp star" style="left: 78%; top: 122%; width: 26px; height: 26px">
+              <svg viewBox="0 0 24 24"><path fill="#ff0000" d="M12 0C12.8 7.5 16.5 11.2 24 12C16.5 12.8 12.8 16.5 12 24C11.2 16.5 7.5 12.8 0 12C7.5 11.2 11.2 7.5 12 0Z" /></svg>
+            </div>
+            <div id="d1" class="sp dot" style="left: 12%; top: -38%; width: 12px; height: 12px"></div>
+            <div id="d2" class="sp dot" style="left: 42%; top: -46%; width: 10px; height: 10px"></div>
+            <div id="d3" class="sp dot" style="left: 72%; top: -36%; width: 12px; height: 12px"></div>
+            <div id="d4" class="sp dot" style="left: 8%; top: 116%; width: 10px; height: 10px"></div>
+            <div id="d5" class="sp dot" style="left: 50%; top: 134%; width: 12px; height: 12px"></div>
+            <div id="d6" class="sp dot" style="left: 92%; top: 112%; width: 10px; height: 10px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+
+      var tl = gsap.timeline({ paused: true });
+
+      // CONFIG: change these for your channel.
+      var CONFIG = {
+        channelName: "Channel name",
+        picture: "", // a file in assets, like "assets/avatar.jpg", or "" for the first letter of the name
+      };
+
+      document.getElementById("channel-name").textContent = CONFIG.channelName;
+      var avatar = document.getElementById("avatar");
+      if (CONFIG.picture) {
+        var img = document.createElement("img");
+        img.src = CONFIG.picture;
+        img.alt = "";
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = CONFIG.channelName.charAt(0).toUpperCase();
+      }
+
+      var card = document.getElementById("card");
+      var btn = document.getElementById("subscribe-btn");
+      var textSub = document.getElementById("btn-subscribe");
+      var textSubd = document.getElementById("btn-subscribed");
+      var label = document.getElementById("subscribed-label");
+      var bell = document.getElementById("bell");
+
+      var layerIdle = document.getElementById("layer-idle");
+      var layerRed = document.getElementById("layer-red");
+      var layerPink = document.getElementById("layer-pink");
+      var layerGrey = document.getElementById("layer-grey");
+      var layerBell = document.getElementById("layer-bell");
+
+      // Card is centered with xPercent so it stays centered while the button changes width
+      gsap.set(card, { xPercent: -50, y: 300, opacity: 0 });
+      gsap.set(bell, { transformOrigin: "50% 10%" });
+
+      // Slide in from bottom
+      tl.to(card, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.1);
+
+      // Hover darkens the white pill, press darkens it more
+      tl.to(layerIdle, { backgroundColor: "#272727", duration: 0.2, ease: "none" }, 0.9);
+      tl.to(btn, { scale: 0.92, duration: 0.15, ease: "power2.out" }, 1.15);
+      tl.to(layerIdle, { backgroundColor: "#3d3d3d", duration: 0.15, ease: "none" }, 1.15);
+
+      // Release: spring bounce, burst to red then pink
+      tl.to(btn, { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.4)" }, 1.3);
+      tl.to(layerRed, { opacity: 1, duration: 0.1, ease: "none" }, 1.3);
+      tl.to(layerPink, { opacity: 1, duration: 0.15, ease: "none" }, 1.5);
+
+      // Text swap: Subscribe out, bell + Subscribed + chevron in
+      tl.to(textSub, { opacity: 0, duration: 0.08, ease: "none" }, 1.3);
+      tl.to(textSubd, { opacity: 1, duration: 0.08, ease: "none" }, 1.33);
+
+      // Bell wiggle
+      tl.to(bell, { rotation: 18, duration: 0.09, ease: "sine.inOut" }, 1.4);
+      tl.to(bell, { rotation: -18, duration: 0.18, ease: "sine.inOut" }, 1.49);
+      tl.to(bell, { rotation: 14, duration: 0.16, ease: "sine.inOut" }, 1.67);
+      tl.to(bell, { rotation: -8, duration: 0.14, ease: "sine.inOut" }, 1.83);
+      tl.to(bell, { rotation: 0, duration: 0.12, ease: "sine.inOut" }, 1.97);
+
+      // Pink fades through mauve to the settled dark grey
+      tl.to(layerGrey, { opacity: 1, duration: 0.35, ease: "none" }, 1.8);
+      tl.to([layerRed, layerPink, layerIdle], { opacity: 0, duration: 0.35, ease: "none" }, 1.8);
+
+      // Subscribed turns dark as the pill turns light
+      tl.to(textSubd, { color: "#0f0f0f", duration: 0.35, ease: "none" }, 1.8);
+
+      // Red sparkles burst around the button
+      var sparkles = [
+        ["s1", 40, 8],
+        ["s2", 14, 50],
+        ["s3", -10, 52],
+        ["s4", -48, -6],
+        ["s5", 12, -44],
+        ["s6", -14, -48],
+        ["d1", 18, 40],
+        ["d2", 4, 44],
+        ["d3", -14, 40],
+        ["d4", 18, -36],
+        ["d5", 0, -42],
+        ["d6", -20, -34],
+      ];
+      for (var i = 0; i < sparkles.length; i++) {
+        var el = document.getElementById(sparkles[i][0]);
+        var start = 1.32 + i * 0.025;
+        gsap.set(el, { xPercent: -50, yPercent: -50, x: sparkles[i][1], y: sparkles[i][2], scale: 0, opacity: 0 });
+        tl.to(el, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.3, ease: "power2.out" }, start);
+        tl.to(el, { scale: 0, opacity: 0, duration: 0.45, ease: "power2.in" }, start + 0.35);
+      }
+
+      // Collapse to bell + chevron only
+      tl.to(label, { width: 0, opacity: 0, duration: 0.4, ease: "power2.inOut" }, 3.3);
+      tl.to(btn, { width: 150, duration: 0.4, ease: "power2.inOut" }, 3.3);
+      tl.to(layerBell, { opacity: 1, duration: 0.4, ease: "none" }, 3.3);
+
+      // Slide out to bottom (inverse of entrance)
+      tl.to(card, { y: 300, opacity: 0, duration: 0.25, ease: "power3.in" }, 4.9);
+
+      window.__timelines["yt-lower-third"] = tl;
+    </script>
+  </body>
+</html>

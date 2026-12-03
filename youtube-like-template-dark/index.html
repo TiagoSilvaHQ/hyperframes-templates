@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=block"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+        font-family: "DM Sans", sans-serif;
+      }
+
+      /* Colors sampled from the YouTube dark-mode like recording:
+         pill #262626, hover #3a3a3a, press #4b4b4b, click ring #4685d1, burst #fe0029. */
+      #card {
+        position: absolute;
+        bottom: 80px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 36px;
+        background: #0f0f0f;
+        border-radius: 60px;
+        padding: 20px 20px 20px 48px;
+        box-shadow: 0 6px 32px rgba(0, 0, 0, 0.14);
+      }
+
+      #message {
+        font-size: 34px;
+        font-weight: 700;
+        color: #f1f1f1;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+
+      #like-btn {
+        position: relative;
+        width: 140px;
+        height: 96px;
+        border-radius: 48px;
+        flex-shrink: 0;
+      }
+
+      #pill {
+        position: absolute;
+        inset: 0;
+        border-radius: 48px;
+        background: #262626;
+      }
+
+      #like-btn .icon {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 48px;
+        height: 48px;
+        margin: -24px 0 0 -24px;
+      }
+
+      #icon-filled {
+        opacity: 0;
+      }
+
+      #ring {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 72px;
+        height: 72px;
+        margin: -36px 0 0 -36px;
+        border-radius: 50%;
+        border: 4px solid #4685d1;
+        opacity: 0;
+      }
+
+      .ray-wrap {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 0;
+        height: 0;
+      }
+      .ray {
+        position: absolute;
+        left: -3px;
+        top: -3px;
+        width: 6px;
+        height: 16px;
+        border-radius: 3px;
+        background: #fe0029;
+        opacity: 0;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="3.3"
+      data-width="1920"
+      data-height="1080"
+      data-fps="60"
+    >
+      <div
+        id="card"
+        class="clip"
+        data-start="0"
+        data-duration="3.3"
+        data-track-index="0"
+        data-track-kind="graphics"
+      >
+        <div id="message">Like the video</div>
+        <div id="like-btn">
+          <div id="pill"></div>
+          <div id="ring"></div>
+          <svg id="icon-outline" class="icon" viewBox="0 0 24 24" fill="#f1f1f1">
+            <path
+              d="M9 21h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.58 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2zM9 9l4.34-4.34L12 10h9v2l-3 7H9V9zM1 9h4v12H1z"
+            ></path>
+          </svg>
+          <svg id="icon-filled" class="icon" viewBox="0 0 24 24" fill="#f1f1f1">
+            <path
+              d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"
+            ></path>
+          </svg>
+
+          <div id="rw1" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw2" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw3" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw4" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw5" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw6" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw7" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw8" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw9" class="ray-wrap"><div class="ray"></div></div>
+          <div id="rw10" class="ray-wrap"><div class="ray"></div></div>
+
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+
+      var card = document.getElementById("card");
+      var btn = document.getElementById("like-btn");
+      var pill = document.getElementById("pill");
+      var ring = document.getElementById("ring");
+      var outline = document.getElementById("icon-outline");
+      var filled = document.getElementById("icon-filled");
+
+      gsap.set(card, { xPercent: -50, y: 300, opacity: 0 });
+      gsap.set([outline, filled], { transformOrigin: "50% 60%" });
+      gsap.set(ring, { scale: 0.6 });
+
+      // Card slides in from the bottom
+      tl.to(card, { y: 0, opacity: 1, duration: 0.5, ease: "power3.out" }, 0.1);
+
+      // Pill lights up on hover
+      tl.to(pill, { backgroundColor: "#3a3a3a", duration: 0.15, ease: "none" }, 0.9);
+
+      // Click: pill darkens and presses, blue ring grows
+      tl.to(pill, { backgroundColor: "#4b4b4b", duration: 0.1, ease: "none" }, 1.3);
+      tl.to(btn, { scale: 0.94, duration: 0.1, ease: "power2.out" }, 1.3);
+      tl.to(ring, { opacity: 1, duration: 0.05, ease: "none" }, 1.3);
+      tl.to(ring, { scale: 1.25, duration: 0.3, ease: "power2.out" }, 1.3);
+      tl.to(ring, { opacity: 0, duration: 0.15, ease: "none" }, 1.4);
+
+      // Release: icon fills and pops, red rays burst out
+      tl.to(btn, { scale: 1, duration: 0.4, ease: "elastic.out(1, 0.4)" }, 1.5);
+      tl.to(pill, { backgroundColor: "#3a3a3a", duration: 0.2, ease: "none" }, 1.5);
+      tl.to(outline, { opacity: 0, duration: 0.05, ease: "none" }, 1.5);
+      tl.to(filled, { opacity: 1, duration: 0.05, ease: "none" }, 1.5);
+      tl.fromTo(
+        filled,
+        { scale: 0.6 },
+        { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.45)" },
+        1.5,
+      );
+
+      for (var i = 1; i <= 10; i++) {
+        var wrap = document.getElementById("rw" + i);
+        var ray = wrap.firstElementChild;
+        gsap.set(wrap, { rotation: (i - 1) * 36 });
+        gsap.set(ray, { y: -34, opacity: 0 });
+        tl.to(ray, { opacity: 1, duration: 0.05, ease: "none" }, 1.52);
+        tl.to(ray, { y: -62, scaleY: 0.3, duration: 0.45, ease: "power2.out" }, 1.52);
+        tl.to(ray, { opacity: 0, duration: 0.25, ease: "none" }, 1.75);
+      }
+
+      // Pill relaxes
+      tl.to(pill, { backgroundColor: "#262626", duration: 0.2, ease: "none" }, 2.3);
+
+      // Card slides out to the bottom
+      tl.to(card, { y: 300, opacity: 0, duration: 0.25, ease: "power3.in" }, 3.0);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
