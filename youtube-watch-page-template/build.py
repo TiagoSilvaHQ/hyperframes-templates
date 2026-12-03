@@ -1,4 +1,5 @@
 # Writes index.html, the 1920x1080 YouTube watch page with a see-through video area.
+import re
 V = dict(x=24, y=92, w=1328, h=747, r=18)   # video area, 16:9
 o = []
 def box(x, y, w, h, r=8, c="#e9e9e9"):
@@ -62,3 +63,14 @@ for i in range(5):
 page = ('<!DOCTYPE html><html><head><meta charset="UTF-8"><style>html,body{margin:0;background:transparent;overflow:hidden}svg{display:block}</style></head><body>\n'
         '<svg width="1920" height="1080" viewBox="0 0 1920 1080">\n' + "\n".join(o) + '\n</svg></body></html>\n')
 open("index.html", "w").write(page)
+
+# dark mode: same page, other colors (the mask and the white play triangle stay)
+DARK = {"#fff": "#0f0f0f", "#0f0f0f": "#f1f1f1", "#d3d3d3": "#303030", "#d6d6d6": "#3f3f3f",
+        "#f2f2f2": "#222222", "#e9e9e9": "#272727", "#e4e4e4": "#272727", "#e2e2e2": "#333333",
+        "#dedede": "#373737", "#dcdcdc": "#3a3a3a", "#d9d9d9": "#3a3a3a"}
+def dark(el):
+    if el.startswith("<mask") or el.startswith('<path d="M108'):
+        return el
+    return re.sub(r'(fill|stroke)="(#\w+)"', lambda m: f'{m[1]}="{DARK.get(m[2], m[2])}"', el)
+dark_page = page.replace("\n".join(o), "\n".join(map(dark, o)))
+open("index-dark.html", "w").write(dark_page)
