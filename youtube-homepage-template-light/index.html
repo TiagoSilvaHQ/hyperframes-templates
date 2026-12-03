@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #fdfdfd; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #fdfdfd; font-family: "Roboto", sans-serif; color: #0f0f0f; }
+      /* laid out in the screen recording's pixels, then scaled up to fill 1920 wide */
+      #page { position: absolute; left: 0; top: 0; width: 1856px; height: 1044px; transform-origin: 0 0; transform: scale(1.034483); }
+      .piece { position: absolute; opacity: 0; }
+      .abs { position: absolute; }
+      svg.ic { position: absolute; fill: none; stroke: #0f0f0f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+      /* loading boxes */
+      .sk { position: absolute; background: #c3c3c3; }
+      .skl { position: absolute; background: #dddddd; border-radius: 3px; }
+      .skc { position: absolute; background: #dddddd; border-radius: 50%; }
+
+      /* header */
+      .logo-text { position: absolute; font-weight: 700; font-size: 25px; line-height: 30px; letter-spacing: -1.5px; color: #0f0f0f; }
+      .search { position: absolute; left: 533px; top: 16px; width: 663px; height: 50px; border: 1px solid #d0d0d0; border-radius: 25px 0 0 25px; background: #fdfdfd; }
+      .search span { position: absolute; left: 20px; top: 12px; font-size: 20px; line-height: 24px; color: #707070; }
+      .search-btn { position: absolute; left: 1195px; top: 16px; width: 80px; height: 50px; border: 1px solid #d0d0d0; border-radius: 0 25px 25px 0; background: #f5f5f5; }
+      .round { position: absolute; border-radius: 50%; background: #eeeeee; }
+
+      /* collapsed sidebar */
+      .side { position: absolute; left: 0; width: 89px; text-align: center; font-size: 12px; line-height: 16px; color: #0f0f0f; white-space: nowrap; }
+
+      /* chips */
+      .chip { position: absolute; top: 91px; height: 38px; padding: 0 15px; border-radius: 9px; background: #eeeeee; font-size: 17px; font-weight: 500; line-height: 38px; white-space: nowrap; }
+      .chip.on { background: #0f0f0f; color: #fff; }
+
+      /* video cards */
+      .thumb { position: absolute; width: 554px; height: 311px; border-radius: 11px; overflow: hidden; }
+      .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 44px; font-weight: 900; letter-spacing: 1px; color: rgba(255,255,255,0.9); }
+      .dur { position: absolute; height: 23px; padding: 0 5px; border-radius: 5px; background: rgba(0,0,0,0.65); font-size: 15px; font-weight: 600; line-height: 23px; color: #fff; }
+      .title { position: absolute; width: 480px; font-size: 19.5px; font-weight: 500; line-height: 27px; color: #0f0f0f; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .meta { position: absolute; display: flex; font-size: 17px; line-height: 28px; color: #606060; white-space: pre; }
+      .meta .play { width: 30px; padding-left: 12px; font-size: 14px; opacity: 0; }
+      .meta .age { margin-left: 10px; }
+      .avatar { position: absolute; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-root" id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+      <div id="page"></div>
+      <div id="drv" class="clip" data-start="0" data-duration="3" data-track-index="0" style="position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none"></div>
+    </div>
+    <script>
+      (function () {
+        window.__timelines = window.__timelines || {};
+        var tl = gsap.timeline({ paused: true });
+
+        // =====================================================================================
+        // CONFIG: the only part that changes from one graphic to the next.
+        // =====================================================================================
+        var CONFIG = {
+          // The 6 videos, in reading order: top row left to right, then bottom row left to right.
+          // thumbnail and avatar: a file in assets/images, like "assets/images/video-1.jpg", or "" for a placeholder.
+          videos: [
+            { title: "Video title 1", channel: "Channel name", views: "52K", age: "5d ago", duration: "18:54", thumbnail: "", avatar: "" },
+            { title: "Video title 2", channel: "Channel name", views: "998K", age: "2w ago", duration: "11:34", thumbnail: "", avatar: "" },
+            { title: "Video title 3", channel: "Channel name", views: "14K", age: "1d ago", duration: "14:04", thumbnail: "", avatar: "" },
+            { title: "Video title 4", channel: "Channel name", views: "111K", age: "2d ago", duration: "7:21", thumbnail: "", avatar: "" },
+            { title: "Video title 5", channel: "Channel name", views: "99K", age: "11d ago", duration: "15:24", thumbnail: "", avatar: "" },
+            { title: "Video title 6", channel: "Channel name", views: "6.9K", age: "3d ago", duration: "1:00", thumbnail: "", avatar: "" },
+          ],
+          chips: ["All", "Podcasts", "AI", "Monetization", "Computer Hardware", "Mobile Phones", "Sales", "Recently uploaded", "New to you"],
+        };
+
+        // =====================================================================================
+        // ENGINE: do not change it to make a graphic.
+        // The times copy the YouTube homepage loading in the screen recording, in seconds.
+        // =====================================================================================
+        var T = {
+          row1Text: 0.067,   // the loading boxes go, the first 2 titles of the top row appear
+          moreText: 0.183,   // the other titles, the search box and the microphone circle
+          account: 0.20,     // account picture, first thumbnail and channel picture
+          thumbs: 0.217,     // top row and last thumbnail, YouTube logo, search icon, sidebar labels
+          lateThumbs: 0.30,  // the 2 remaining thumbnails and channel pictures
+          icons: 0.467,      // sidebar, microphone, upload, bell, 3 dots and play icons
+          chips: 0.483,      // topic chips
+        };
+        var POP = 0.016;     // how long each thing takes to appear
+        if (CONFIG.videos.length !== 6) throw new Error("Template rule broken: CONFIG.videos must have exactly 6 videos, it has " + CONFIG.videos.length);
+
+        var page = document.getElementById("page");
+        var PH = ["#3b4a6b", "#6b3b3b", "#3b6b55", "#6b5a3b", "#553b6b", "#3b636b"];   // placeholder thumbnail colors
+        var AV = ["#2e7d32", "#c62828", "#6d4c41", "#1565c0", "#8d6e63", "#e53935"];   // placeholder avatar colors
+        var COLS = [119, 694, 1267], ROWS = [175, 628], W = 554, H = 311;
+        var ICON = {
+          menu: "M4 6h16M4 12h16M4 18h16",
+          search: "M10.5 3.5a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM15.5 15.5 21 21",
+          mic: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4",
+          upload: "M12 16V4M6.5 9.5 12 4l5.5 5.5M4 20h16",
+          bell: "M4 18h16l-2-3V9.5a6 6 0 0 0-12 0V15zM10 20.5a2 2 0 0 0 4 0",
+          home: "M4 21V10l8-7 8 7v11h-5.5v-6h-5v6z",
+          shorts: "M13.5 3.5 7 7.2a4.2 4.2 0 0 0 0 7.3 4.2 4.2 0 0 0 3.5 6l6.5-3.7a4.2 4.2 0 0 0 0-7.3 4.2 4.2 0 0 0-3.5-6zM10 9v6l5-3z",
+          subs: "M3 8h18v13H3zM6 5h12M8 2h8M10 11.5v6l5-3z",
+          you: "M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20zM12 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 1 0 0-7zM6 19c1-2.500 3.500-3.5 6-3.500s5 1 6 3.500",
+          more: "M12 5.5v.1M12 12v.1M12 18.500v.1",
+        };
+
+        function el(tag, cls, parent, css, html) {
+          var e = document.createElement(tag);
+          if (cls) e.className = cls;
+          if (css) for (var k in css) e.style[k] = typeof css[k] === "number" ? css[k] + "px" : css[k];
+          if (html != null) e.textContent = html;
+          (parent || page).appendChild(e);
+          return e;
+        }
+        function icon(name, parent, x, y, size, color) {
+          var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          s.setAttribute("class", "ic");
+          s.setAttribute("viewBox", "0 0 24 24");
+          s.style.left = x + "px"; s.style.top = y + "px"; s.style.width = size + "px"; s.style.height = size + "px";
+          if (color) s.style.fill = color;
+          var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", ICON[name]);
+          s.appendChild(p);
+          parent.appendChild(s);
+          return s;
+        }
+        function piece() { return el("div", "piece", page, { left: 0, top: 0, width: 1856, height: 1044 }); }
+        function pop(node, at) { tl.to(node, { opacity: 1, duration: POP, ease: "power1.out" }, at); }
+
+        // ---------- gray loading boxes ----------
+        var skeleton = piece(), skeletonTop = piece();
+        el("div", "abs", skeletonTop, { left: 533, top: 16, width: 806, height: 50, border: "1px solid #d0d0d0", borderRadius: "25px", background: "#fdfdfd" });
+        el("div", "abs", skeletonTop, { left: 1260, top: 17, width: 78, height: 48, borderLeft: "1px solid #d0d0d0", borderRadius: "0 24px 24px 0", background: "#f5f5f5" });
+        [1683, 1742, 1802].forEach(function (x) { el("div", "skc", skeletonTop, { left: x - 20, top: 21, width: 40, height: 40 }); });
+        [76, 161].forEach(function (y) { el("div", "abs", skeleton, { left: 89, top: y, width: 1763, height: 1, background: "#e4e4e4" }); });
+        [185, 633].forEach(function (y) {
+          COLS.forEach(function (x) {
+            el("div", "sk", skeleton, { left: x, top: y, width: W, height: H, borderRadius: "10px" });
+            el("div", "skc", skeleton, { left: x, top: y + 326, width: 44, height: 44 });
+            el("div", "skl", skeleton, { left: x + 59, top: y + 324, width: 446, height: 24 });
+            el("div", "skl", skeleton, { left: x + 59, top: y + 361, width: 297, height: 24 });
+          });
+        });
+        skeleton.style.opacity = 1; skeletonTop.style.opacity = 1;   // on screen from the first frame
+
+        // ---------- the 6 videos ----------
+        var dots = piece(), plays = [];
+        function card(i) {
+          var v = CONFIG.videos[i], x = COLS[i % 3], y = ROWS[Math.floor(i / 3)];
+          var thumb = piece(), text = piece(), av = piece();   // text after thumb, so the duration sits on top of the thumbnail
+          var th = el("div", "thumb", thumb, { left: x, top: y });
+          if (v.thumbnail) { var im = el("img", null, th); im.src = v.thumbnail; im.alt = ""; }
+          else el("div", "ph", th, { background: "linear-gradient(135deg, " + PH[i] + ", #1c1c1c)" }, "THUMBNAIL " + (i + 1));
+          var d = el("div", "dur", text, null, v.duration);
+          d.style.right = (1856 - x - W + 10) + "px"; d.style.top = (y + H - 33) + "px";
+          var title = el("div", "title", text, { left: x + 55, top: y + 326 }, v.title);
+          var lines = title.offsetHeight > 30 ? 2 : 1;   // a long title takes 2 lines, like on YouTube
+          var meta = el("div", "meta", text, { left: x + 55, top: y + 326 + lines * 27 });
+          el("span", null, meta, null, v.channel);
+          plays.push(el("span", "play", meta, null, "\u25B7"));
+          el("span", null, meta, null, v.views);
+          el("span", "age", meta, null, v.age);
+          icon("more", dots, x + 529, y + 330, 26).style.strokeWidth = 2.8;
+          var a = el("div", "avatar", av, { left: x, top: y + 326 });
+          if (v.avatar) { var ai = el("img", null, a); ai.src = v.avatar; ai.alt = ""; }
+          else { a.style.background = AV[i]; a.textContent = (v.channel || "?").charAt(0).toUpperCase(); }
+          return { text: text, thumb: thumb, avatar: av };
+        }
+        var cards = CONFIG.videos.map(function (v, i) { return card(i); });
+
+        // ---------- header ----------
+        var header = piece();
+        el("div", "search", header).appendChild(document.createElement("span")).textContent = "Search";
+        el("div", "search-btn", header);
+        el("div", "round", header, { left: 1295, top: 17, width: 49, height: 49 });
+        var account = piece();
+        el("div", "round", account, { left: 1782, top: 21, width: 40, height: 40, background: "linear-gradient(160deg, #6c8cff, #1d2f8a)" });
+        var logo = piece();
+        icon("menu", logo, 30, 27, 28);
+        el("div", "abs", logo, { left: 89, top: 29, width: 36, height: 25, borderRadius: "7px", background: "#ff0033" });
+        el("div", "abs", logo, { left: 102, top: 35.5, width: 0, height: 0, borderTop: "6px solid transparent", borderBottom: "6px solid transparent", borderLeft: "10px solid #fff" });
+        el("div", "logo-text", logo, { left: 128, top: 27 }, "YouTube");
+        icon("search", logo, 1220, 26, 30);
+        var headerIcons = piece();
+        icon("mic", headerIcons, 1305, 27, 28);
+        icon("upload", headerIcons, 1656, 26, 30);
+        icon("bell", headerIcons, 1715, 26, 30);
+
+        // ---------- collapsed sidebar ----------
+        var side = piece(), sideIcons = piece();
+        [["Home", 115, "home"], ["Shorts", 209, "shorts"], ["Subscriptions", 303, "subs"], ["You", 397, "you"]].forEach(function (r, i) {
+          el("div", "side", side, { top: r[1] + 24 }, r[0]);
+          icon(r[2], sideIcons, 28, r[1] - 16, 32, i === 0 ? "#0f0f0f" : null);
+        });
+
+        // ---------- topic chips ----------
+        var chips = piece();
+        var cx = 119;
+        CONFIG.chips.forEach(function (c, i) {
+          var c1 = el("div", "chip" + (i === 0 ? " on" : ""), chips, { left: cx }, c);
+          cx += (c1.offsetWidth || (c.length * 10 + 30)) + 15;
+        });
+
+        // ---------- timeline ----------
+        tl.set({}, {}, 0);
+        tl.set(skeleton, { opacity: 0 }, T.row1Text);
+        [0, 1].forEach(function (i) { pop(cards[i].text, T.row1Text); });
+        [2, 3, 4, 5].forEach(function (i) { pop(cards[i].text, T.moreText); });
+        tl.set(skeletonTop, { opacity: 0 }, T.moreText);
+        pop(header, T.moreText);
+        pop(account, T.account);
+        [T.account, T.thumbs, T.thumbs, T.lateThumbs, T.lateThumbs, T.thumbs].forEach(function (at, i) {
+          pop(cards[i].thumb, at);
+          pop(cards[i].avatar, at);
+        });
+        pop(logo, T.thumbs);
+        pop(side, T.thumbs);
+        pop(sideIcons, T.icons);
+        pop(headerIcons, T.icons);
+        pop(dots, T.icons);
+        plays.forEach(function (p) { pop(p, T.icons); });
+        pop(chips, T.chips);
+
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>
