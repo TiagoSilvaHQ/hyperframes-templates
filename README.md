@@ -6,6 +6,16 @@ They're built with [HyperFrames](https://hyperframes.heygen.com), which turns a 
 
 You don't need to know how to code.
 
+## Demos
+
+### YouTube homepage, light
+
+![YouTube homepage template, light](Demos/Demo-youtube-homepage-template-light.gif)
+
+### YouTube subscribe, dark
+
+![YouTube subscribe template, dark](Demos/Demo-youtube-subscribe-template-dark.gif)
+
 ## Requirements
 
 - An AI assistant that can edit files and run commands on your computer, such as Claude Code or Codex
